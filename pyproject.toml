@@ -3,6 +3,14 @@ name = "llm-cost-router"
 version = "1.0.0"
 description = "Drop-in OpenAI-compatible proxy that routes each request to the cheapest capable model"
 requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.111",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "openai>=1.40",
+    "anthropic>=0.34",
+    "httpx>=0.27",
+]
 
 [tool.vercel]
 entrypoint = "app:app"
