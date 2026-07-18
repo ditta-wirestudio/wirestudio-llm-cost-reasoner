@@ -1,0 +1,38 @@
+# Local stack: Postgres for the request log + the router.
+# `docker compose up` and point your OpenAI SDK at http://localhost:8080/v1
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: router
+      POSTGRES_PASSWORD: router
+      POSTGRES_DB: routerdemo
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U router -d routerdemo"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      STORE: postgres
+      DATABASE_URL: postgresql://router:router@db:5432/routerdemo
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      MOCK_MODE: ${MOCK_MODE:-auto}
+      BASELINE_MODEL: ${BASELINE_MODEL:-gpt-4o}
+      API_KEYS: ${API_KEYS:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
